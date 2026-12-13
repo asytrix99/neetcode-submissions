@@ -1,0 +1,61 @@
+name: Keep latest NeetCode submission per problem
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/submission-*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Remove older submissions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          submissions = {}
+          for path in Path('.').rglob('submission-*.*'):
+              if path.is_symlink() or not path.is_file():
+                  continue
+              match = re.fullmatch(r'submission-(\d+)\.[^.]+', path.name)
+              if match:
+                  submissions.setdefault(path.parent, []).append((int(match.group(1)), path))
+
+          removed = []
+          for files in submissions.values():
+              newest = max(number for number, _ in files)
+              removed.extend(path for number, path in files if number < newest)
+
+          for path in removed:
+              path.unlink()
+
+          if removed:
+              print('Removed older submissions:')
+              for path in removed:
+                  print(path)
+          else:
+              print('No older submissions to remove.')
+          PY
+
+      - name: Commit cleanup
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo 'No cleanup needed.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Keep latest submission per problem'
+          git push

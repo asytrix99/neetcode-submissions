@@ -16,24 +16,23 @@
 2. **Auto-commit** — every time you submit a solution on NeetCode, it is pushed here automatically (configurable by status).
 3. **Bulk Sync** — push all your past solutions at once from the GitHub settings page.
 4. **Manual sync** — from the submission history panel on any problem page, sync or remove individual submissions.
+5. **Keep the latest** — GitHub Actions removes older numbered submissions from that problem folder after each upload.
 
 ---
 
 ## Repository structure
 
-Solutions are organized by topic folder, then problem ID. Each submission is stored as a separate file:
+Solutions are organized by topic folder, then problem ID. Submission files use numbered names; the GitHub Actions workflow retains the highest-numbered submission in each problem folder:
 
 ```
 <topic-folder>/
   <problem-id>/
-    submission-0.<ext>   ← first submission
-    submission-1.<ext>   ← second submission
-    ...
+    submission-49.<ext>   ← latest submission; older numbered files are removed
 ```
 
 **Example:**
 ```
-Data Structures & Algorithms/two-integer-sum/submission-0.py
+Data Structures & Algorithms/two-integer-sum/submission-13.py
 Data Structures & Algorithms/binary-search/submission-0.ts
 Python For Beginners/python-hello-world/submission-0.py
 ```
